@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b5cff" />
+  <title>Leeds Shirts</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="assets/style.css" />
+  <script defer src="assets/db.js"></script>
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="title">
+      <span>Leeds Shirts</span>
+    </div>
+    <nav class="top-actions">
+      <button id="btn-search" title="Search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79L20 21.5 21.5 20 15.5 14zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+      <button id="btn-menu" title="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg></button>
+    </nav>
+  </header>
+
+  <div id="search-panel" class="search-panel hidden">
+    <input type="search" id="search-input" placeholder="Search season, sponsor, player…" />
+    <button id="search-clear">Clear</button>
+  </div>
+
+  <main>
+    <div class="tabs">
+      <button class="tab active" data-tab="owned">Owned</button>
+      <button class="tab" data-tab="outstanding">Outstanding</button>
+    </div>
+
+    <section id="owned" class="tab-panel active">
+      <ul id="list-owned" class="card-list"></ul>
+    </section>
+
+    <section id="outstanding" class="tab-panel">
+      <ul id="list-outstanding" class="card-list"></ul>
+    </section>
+  </main>
+
+  <button id="btn-add" class="fab" title="Add shirt">＋</button>
+
+  <dialog id="sheet-form">
+    <form method="dialog" id="shirt-form">
+      <header class="sheet-header">
+        <h3 id="form-title">Add Shirt</h3>
+        <button type="button" id="close-form" class="icon-btn" title="Close">✕</button>
+      </header>
+
+      <div class="form-grid">
+        <label>Season
+          <select id="season"></select>
+          <input type="text" id="season-custom" class="hidden" placeholder="1991–92" />
+        </label>
+
+        <label>Kit Type
+          <select id="kitType">
+            <option value="home">Home</option>
+            <option value="away">Away</option>
+            <option value="third">Third</option>
+            <option value="goalkeeper">Goalkeeper</option>
+            <option value="special">Special</option>
+          </select>
+        </label>
+
+        <label>Manufacturer
+          <select id="manufacturer"></select>
+          <input type="text" id="manufacturer-custom" class="hidden" placeholder="Custom manufacturer" />
+        </label>
+
+        <label>Sponsor
+          <select id="sponsor"></select>
+          <input type="text" id="sponsor-custom" class="hidden" placeholder="Custom sponsor" />
+        </label>
+
+        <label>Player Name
+          <input type="text" id="playerName" />
+        </label>
+
+        <label>Squad Number
+          <input type="text" id="squadNumber" inputmode="numeric" />
+        </label>
+
+        <label>Size
+          <select id="size"></select>
+          <input type="text" id="size-custom" class="hidden" placeholder="Custom size" />
+        </label>
+
+        <label>Condition
+          <select id="condition">
+            <option>New (with tags)</option>
+            <option>New (no tags)</option>
+            <option>Excellent</option>
+            <option>Good</option>
+            <option>Fair</option>
+          </select>
+        </label>
+
+        <label>Owned
+          <select id="isOwned">
+            <option value="true">Owned</option>
+            <option value="false">Outstanding</option>
+          </select>
+        </label>
+
+        <label>With tags
+          <input type="checkbox" id="hasTags" />
+        </label>
+        <label>Signed
+          <input type="checkbox" id="isSigned" />
+        </label>
+        <label>Match worn
+          <input type="checkbox" id="isMatchWorn" />
+        </label>
+
+        <label>Purchase Date
+          <input type="date" id="purchaseDate" />
+        </label>
+
+        <label>Purchase Price (£)
+          <input type="number" step="0.01" id="purchasePriceGBP" />
+        </label>
+
+        <label>Estimated Value (£)
+          <input type="number" step="0.01" id="currentValueGBP" />
+        </label>
+
+        <label>Location
+          <select id="location"></select>
+          <input type="text" id="location-custom" class="hidden" placeholder="Custom location" />
+        </label>
+
+        <label>Notes
+          <textarea id="notes" rows="3" placeholder="Any details…"></textarea>
+        </label>
+
+        <label>Photos
+          <input type="file" id="images" accept="image/*" multiple />
+          <div id="image-preview" class="image-preview"></div>
+        </label>
+      </div>
+
+      <menu class="sheet-actions">
+        <button type="button" id="btn-delete" class="danger hidden">Delete</button>
+        <div class="spacer"></div>
+        <button type="button" id="btn-duplicate" class="secondary hidden">Duplicate</button>
+        <button type="submit" id="btn-save" class="primary">Save</button>
+      </menu>
+
+      <input type="hidden" id="shirt-id" />
+    </form>
+  </dialog>
+
+  <dialog id="menu-dialog">
+    <header class="sheet-header"><h3>Menu</h3><button type="button" id="close-menu" class="icon-btn">✕</button></header>
+    <div class="menu-list">
+      <button id="action-export">Export (JSON)</button>
+      <button id="action-import">Import (JSON)</button>
+      <button id="action-stats">Stats</button>
+      <button id="action-manage-picklists">Manage Picklists</button>
+      <button id="action-about">About</button>
+    </div>
+  </dialog>
+
+  <dialog id="import-dialog">
+    <header class="sheet-header"><h3>Import JSON</h3><button type="button" id="close-import" class="icon-btn">✕</button></header>
+    <textarea id="import-text" rows="10" placeholder='Paste JSON here'></textarea>
+    <menu class="sheet-actions">
+      <div class="spacer"></div>
+      <button id="btn-do-import" class="primary">Import</button>
+    </menu>
+  </dialog>
+
+  <dialog id="stats-dialog">
+    <header class="sheet-header"><h3>Collection Stats</h3><button type="button" id="close-stats" class="icon-btn">✕</button></header>
+    <div id="stats-content" class="stats"></div>
+  </dialog>
+
+  <dialog id="picklists-dialog">
+    <header class="sheet-header"><h3>Manage Picklists</h3><button type="button" id="close-picklists" class="icon-btn">✕</button></header>
+    <div class="picklists">
+      <div class="plist" data-key="manufacturers"><h4>Manufacturers</h4><ul></ul><button class="add-item">Add</button></div>
+      <div class="plist" data-key="sponsors"><h4>Sponsors</h4><ul></ul><button class="add-item">Add</button></div>
+      <div class="plist" data-key="sizes"><h4>Sizes</h4><ul></ul><button class="add-item">Add</button></div>
+      <div class="plist" data-key="locations"><h4>Locations</h4><ul></ul><button class="add-item">Add</button></div>
+    </div>
+  </dialog>
+
+  <footer class="install-hint" id="install-hint">Install to Home Screen: Share ▶︎ Add to Home Screen</footer>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js');
+      });
+    }
+  </script>
+</body>
+</html>
